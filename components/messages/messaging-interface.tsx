@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Send, Search, Phone, Video } from "lucide-react"
+import { Send, Search, Phone, Video, Loader2 } from "lucide-react"
 
 const conversations = [
   {
@@ -96,6 +96,8 @@ export function MessagingInterface() {
   const [selectedConversation, setSelectedConversation] = useState(conversations[0])
   const [newMessage, setNewMessage] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const [buttonLoading, setButtonLoading] = useState<{ [key: string]: boolean }>({})
 
   const filteredConversations = conversations.filter(
     (conv) =>
@@ -110,6 +112,17 @@ export function MessagingInterface() {
     // In a real app, send message to backend
     console.log("Sending message:", newMessage)
     setNewMessage("")
+  }
+
+  const handleButtonClick = async (action: string, callback?: () => void) => {
+    setButtonLoading((prev) => ({ ...prev, [action]: true }))
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      callback?.()
+    } finally {
+      setButtonLoading((prev) => ({ ...prev, [action]: false }))
+    }
   }
 
   return (
@@ -192,11 +205,21 @@ export function MessagingInterface() {
               </div>
             </div>
             <div className="flex space-x-2">
-              <Button variant="outline" size="sm">
-                <Phone className="h-4 w-4" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleButtonClick("phone")}
+                disabled={buttonLoading.phone}
+              >
+                {buttonLoading.phone ? <Loader2 className="h-4 w-4 animate-spin" /> : <Phone className="h-4 w-4" />}
               </Button>
-              <Button variant="outline" size="sm">
-                <Video className="h-4 w-4" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleButtonClick("video")}
+                disabled={buttonLoading.video}
+              >
+                {buttonLoading.video ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}
               </Button>
             </div>
           </div>
@@ -227,8 +250,8 @@ export function MessagingInterface() {
               onChange={(e) => setNewMessage(e.target.value)}
               className="flex-1"
             />
-            <Button type="submit" disabled={!newMessage.trim()}>
-              <Send className="h-4 w-4" />
+            <Button type="submit" disabled={!newMessage.trim() || isLoading} className="min-w-[60px]">
+              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </form>
         </div>

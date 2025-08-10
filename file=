@@ -1,0 +1,13 @@
+scripts/seed-data.sql""-- Add more sample patients for better testing
+INSERT INTO patients (id, patient_id, first_name, last_name, date_of_birth, gender, phone, address, primary_phc_center_id, blood_group, data_consent, consent_date) VALUES
+('770e8400-e29b-41d4-a716-446655440005', 'PHC003001', 'Folake', 'Adeyemi', '1985-09-12', 'Female', '+234 802 345 6789', 'No. 12 Inalende Close, Ibadan', '550e8400-e29b-41d4-a716-446655440003', 'O-', true, CURRENT_TIMESTAMP),
+('770e8400-e29b-41d4-a716-446655440006', 'PHC005001', 'Ibrahim', 'Yusuf', '1992-01-25', 'Male', '+234 806 789 0123', 'No. 7 Sango Road, Ibadan', '550e8400-e29b-41d4-a716-446655440005', 'A-', true, CURRENT_TIMESTAMP),
+('770e8400-e29b-41d4-a716-446655440007', 'PHC001003', 'Blessing', 'Okoro', '1988-06-18', 'Female', '+234 804 567 8901', 'No. 25 Agodi Layout, Ibadan', '550e8400-e29b-41d4-a716-446655440001', 'B-', true, CURRENT_TIMESTAMP),
+('770e8400-e29b-41d4-a716-446655440008', 'PHC002002', 'Segun', 'Ajayi', '1975-12-03', 'Male', '+234 808 901 2345', 'No. 18 Bodija Market, Ibadan', '550e8400-e29b-41d4-a716-446655440002', 'AB-', true, CURRENT_TIMESTAMP);
+
+-- Add corresponding medical records for the new patients
+INSERT INTO medical_records (patient_id, phc_center_id, attending_physician_id, chief_complaint, diagnosis, treatment_plan, vital_signs) VALUES
+('770e8400-e29b-41d4-a716-446655440005', '550e8400-e29b-41d4-a716-446655440003', '660e8400-e29b-41d4-a716-446655440001', 'Routine check-up', 'Healthy adult', 'Continue healthy lifestyle', '{"bp": "120/80", "hr": "72", "temp": "36.4", "weight": "58"}'),
+('770e8400-e29b-41d4-a716-446655440006', '550e8400-e29b-41d4-a716-446655440005', '660e8400-e29b-41d4-a716-446655440003', 'Cough and fever', 'Upper respiratory tract infection', 'Antibiotics and rest', '{"bp": "125/82", "hr": "85", "temp": "37.2", "weight": "72"}'),
+('770e8400-e29b-41d4-a716-446655440007', '550e8400-e29b-41d4-a716-446655440001', '660e8400-e29b-41d4-a716-446655440001', 'Joint pain', 'Arthritis', 'Pain management and physiotherapy', '{"bp": "135/88", "hr": "76", "temp": "36.6", "weight": "65"}'),
+('770e8400-e29b-41d4-a716-446655440008', '550e8400-e29b-41d4-a716-446655440002', '660e8400-e29b-41d4-a716-446655440002', 'Chest pain', 'Angina pectoris', 'Cardiac medication and lifestyle changes', '{"bp": "150/95", "hr": "90", "temp": "36.8", "weight": "80"}');

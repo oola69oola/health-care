@@ -1,8 +1,11 @@
+"use client"
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Eye, MessageSquare, CheckCircle } from "lucide-react"
+import { Eye, MessageSquare, CheckCircle, Loader2 } from "lucide-react"
+import { useState } from "react"
 
 const mockReferrals = [
   {
@@ -47,6 +50,20 @@ const mockReferrals = [
 ]
 
 export function ReferralList() {
+  const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({})
+
+  const handleButtonClick = async (action: string, referralId: string) => {
+    const key = `${action}-${referralId}`
+    setLoadingStates((prev) => ({ ...prev, [key]: true }))
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      // Handle the action here
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [key]: false }))
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
@@ -167,11 +184,29 @@ export function ReferralList() {
                     </Badge>
 
                     <div className="flex space-x-2">
-                      <Button variant="outline" size="sm">
-                        <Eye className="h-4 w-4" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleButtonClick("view", referral.id)}
+                        disabled={loadingStates[`view-${referral.id}`]}
+                      >
+                        {loadingStates[`view-${referral.id}`] ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </Button>
-                      <Button variant="outline" size="sm">
-                        <MessageSquare className="h-4 w-4" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleButtonClick("message", referral.id)}
+                        disabled={loadingStates[`message-${referral.id}`]}
+                      >
+                        {loadingStates[`message-${referral.id}`] ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <MessageSquare className="h-4 w-4" />
+                        )}
                       </Button>
                     </div>
                   </div>

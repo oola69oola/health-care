@@ -6,26 +6,11 @@ const mockUsers = [
   {
     id: "660e8400-e29b-41d4-a716-446655440001",
     email: "dr.adebayo@phc.oyo.gov.ng",
-    password: "password123", // In production, this would be hashed
+    password_hash: "$2b$10$hash1",
     full_name: "Dr. Adebayo Johnson",
     role: "doctor",
+    phc_center_id: "550e8400-e29b-41d4-a716-446655440001",
     center_name: "Agodi PHC Center",
-  },
-  {
-    id: "660e8400-e29b-41d4-a716-446655440002",
-    email: "dr.fatima@phc.oyo.gov.ng",
-    password: "password123",
-    full_name: "Dr. Fatima Bello",
-    role: "doctor",
-    center_name: "Bodija PHC Center",
-  },
-  {
-    id: "660e8400-e29b-41d4-a716-446655440003",
-    email: "nurse.aisha@phc.oyo.gov.ng",
-    password: "password123",
-    full_name: "Nurse Aisha Mahmud",
-    role: "nurse",
-    center_name: "Sango PHC Center",
   },
 ]
 
@@ -38,21 +23,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "All fields are required" }, { status: 400 })
     }
 
-    // Find user by email
+    // In production, query the database
+    // const user = await db.query('SELECT * FROM users WHERE email = $1', [email])
+
+    // Mock authentication
     const user = mockUsers.find((u) => u.email === email)
 
     if (!user) {
-      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
+      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
-    // Validate password (in production, use bcrypt.compare)
-    if (user.password !== password) {
-      return NextResponse.json({ error: "Invalid email or password" }, { status: 401 })
-    }
+    // In production, verify password hash
+    // const isValidPassword = await bcrypt.compare(password, user.password_hash)
 
-    // Validate role and center match
-    if (user.role !== role) {
-      return NextResponse.json({ error: "Role mismatch" }, { status: 401 })
+    // Mock password validation
+    const isValidPassword = password === "password123"
+
+    if (!isValidPassword) {
+      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
     // Generate JWT token

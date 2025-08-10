@@ -1,7 +1,10 @@
+"use client"
+
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Plus, Send, FileText, Users } from "lucide-react"
-import Link from "next/link"
+import { Plus, Send, FileText, Users, Loader2 } from "lucide-react"
 
 const actions = [
   {
@@ -35,6 +38,19 @@ const actions = [
 ]
 
 export function QuickActions() {
+  const router = useRouter()
+  const [loadingAction, setLoadingAction] = useState<string | null>(null)
+
+  const handleActionClick = async (action: (typeof actions)[0]) => {
+    setLoadingAction(action.title)
+
+    // Simulate loading for better UX
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    router.push(action.href)
+    setLoadingAction(null)
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -43,17 +59,25 @@ export function QuickActions() {
       <CardContent>
         <div className="space-y-3">
           {actions.map((action) => (
-            <Link key={action.title} href={action.href}>
-              <Button variant="outline" className="w-full justify-start h-auto p-4 bg-transparent">
-                <div className={`p-2 rounded-md mr-3 ${action.color}`}>
+            <Button
+              key={action.title}
+              variant="outline"
+              className="w-full justify-start h-auto p-4 bg-transparent hover:bg-gray-50 transition-colors"
+              onClick={() => handleActionClick(action)}
+              disabled={loadingAction === action.title}
+            >
+              <div className={`p-2 rounded-md mr-3 ${action.color} transition-colors`}>
+                {loadingAction === action.title ? (
+                  <Loader2 className="h-4 w-4 text-white animate-spin" />
+                ) : (
                   <action.icon className="h-4 w-4 text-white" />
-                </div>
-                <div className="text-left">
-                  <div className="font-medium">{action.title}</div>
-                  <div className="text-sm text-gray-500">{action.description}</div>
-                </div>
-              </Button>
-            </Link>
+                )}
+              </div>
+              <div className="text-left">
+                <div className="font-medium">{action.title}</div>
+                <div className="text-sm text-gray-500">{action.description}</div>
+              </div>
+            </Button>
           ))}
         </div>
       </CardContent>

@@ -9,7 +9,50 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Shield, Hospital } from "lucide-react"
+import { Shield, Hospital, Loader2 } from "lucide-react"
+
+const mockUsers = [
+  {
+    id: "1",
+    email: "dr.adebayo@phc.oyo.gov.ng",
+    password: "doctor123",
+    name: "Dr. Adebayo Johnson",
+    role: "doctor",
+    center: "Agodi PHC Center",
+  },
+  {
+    id: "2",
+    email: "nurse.aisha@phc.oyo.gov.ng",
+    password: "nurse123",
+    name: "Nurse Aisha Mahmud",
+    role: "nurse",
+    center: "Sango PHC Center",
+  },
+  {
+    id: "3",
+    email: "admin.system@phc.oyo.gov.ng",
+    password: "admin123",
+    name: "System Administrator",
+    role: "admin",
+    center: "Agodi PHC Center",
+  },
+  {
+    id: "4",
+    email: "lab.tech@phc.oyo.gov.ng",
+    password: "lab123",
+    name: "Lab Technician Kemi",
+    role: "lab-tech",
+    center: "Bodija PHC Center",
+  },
+  {
+    id: "5",
+    email: "pharmacist@phc.oyo.gov.ng",
+    password: "pharm123",
+    name: "Pharmacist Tunde",
+    role: "pharmacist",
+    center: "Mokola PHC Center",
+  },
+]
 
 export function LoginForm() {
   const [credentials, setCredentials] = useState({
@@ -17,34 +60,45 @@ export function LoginForm() {
     password: "",
     role: "",
     center: "",
-    fullName: "",
-    phone: "",
   })
-  const [isSignup, setIsSignup] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    setIsLoading(true)
 
     try {
-      const endpoint = isSignup ? "/api/auth/signup" : "/api/auth/login"
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
-      })
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      const data = await response.json()
+      // Find matching user
+      const user = mockUsers.find(
+        (u) => u.email === credentials.email && u.password === credentials.password && u.role === credentials.role,
+      )
 
-      if (data.success) {
-        localStorage.setItem("user", JSON.stringify(data.user))
-        localStorage.setItem("token", data.token)
-        router.push("/dashboard")
-      } else {
-        alert(data.error || "Authentication failed")
+      if (!user) {
+        alert("Invalid credentials. Please check your email, password, and role.")
+        return
       }
+
+      // Store user data
+      localStorage.setItem("user", JSON.stringify(user))
+
+      // Redirect based on role
+      const dashboardRoutes = {
+        doctor: "/dashboard/doctor",
+        nurse: "/dashboard/nurse",
+        admin: "/dashboard/admin",
+        "lab-tech": "/dashboard/lab-tech",
+        pharmacist: "/dashboard/pharmacist",
+      }
+
+      router.push(dashboardRoutes[user.role as keyof typeof dashboardRoutes] || "/dashboard")
     } catch (error) {
-      alert("Network error. Please try again.")
+      alert("Login failed. Please try again.")
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -56,13 +110,11 @@ export function LoginForm() {
             <Hospital className="h-8 w-8 text-blue-600" />
           </div>
         </div>
-        <CardTitle className="text-2xl text-center">{isSignup ? "Sign Up" : "Sign In"}</CardTitle>
-        <CardDescription className="text-center">
-          {isSignup ? "Create a new account" : "Access the healthcare collaboration platform"}
-        </CardDescription>
+        <CardTitle className="text-2xl text-center">Sign In</CardTitle>
+        <CardDescription className="text-center">Access the healthcare collaboration platform</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">Email Address</Label>
             <Input
@@ -85,34 +137,6 @@ export function LoginForm() {
               required
             />
           </div>
-
-          {isSignup && (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  type="text"
-                  placeholder="Dr. John Doe"
-                  value={credentials.fullName || ""}
-                  onChange={(e) => setCredentials({ ...credentials, fullName: e.target.value })}
-                  required={isSignup}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="+234 803 123 4567"
-                  value={credentials.phone || ""}
-                  onChange={(e) => setCredentials({ ...credentials, phone: e.target.value })}
-                  required={isSignup}
-                />
-              </div>
-            </>
-          )}
 
           <div className="space-y-2">
             <Label htmlFor="role">Role</Label>
@@ -153,22 +177,42 @@ export function LoginForm() {
             type="submit"
             className="w-full"
             disabled={
-              !credentials.email ||
-              !credentials.password ||
-              !credentials.role ||
-              !credentials.center ||
-              (isSignup && (!credentials.fullName || !credentials.phone))
+              !credentials.email || !credentials.password || !credentials.role || !credentials.center || isLoading
             }
           >
-            <Shield className="mr-2 h-4 w-4" />
-            {isSignup ? "Create Account" : "Sign In Securely"}
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Signing In...
+              </>
+            ) : (
+              <>
+                <Shield className="mr-2 h-4 w-4" />
+                Sign In Securely
+              </>
+            )}
           </Button>
         </form>
 
-        <div className="mt-4 text-center">
-          <Button type="button" variant="link" onClick={() => setIsSignup(!isSignup)} className="text-sm">
-            {isSignup ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
-          </Button>
+        <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+          <p className="text-sm font-medium text-gray-700 mb-2">Demo Credentials:</p>
+          <div className="text-xs text-gray-600 space-y-1">
+            <p>
+              <strong>Doctor:</strong> dr.adebayo@phc.oyo.gov.ng / doctor123
+            </p>
+            <p>
+              <strong>Nurse:</strong> nurse.aisha@phc.oyo.gov.ng / nurse123
+            </p>
+            <p>
+              <strong>Admin:</strong> admin.system@phc.oyo.gov.ng / admin123
+            </p>
+            <p>
+              <strong>Lab Tech:</strong> lab.tech@phc.oyo.gov.ng / lab123
+            </p>
+            <p>
+              <strong>Pharmacist:</strong> pharmacist@phc.oyo.gov.ng / pharm123
+            </p>
+          </div>
         </div>
 
         <div className="mt-4 text-center text-sm text-gray-600">

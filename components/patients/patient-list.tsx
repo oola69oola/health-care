@@ -69,6 +69,20 @@ interface PatientListProps {
 
 export function PatientList({ filters }: PatientListProps) {
   const [selectedPatient, setSelectedPatient] = useState<any>(null)
+  const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({})
+
+  const handleButtonClick = async (action: string, patientId: string, callback?: () => void) => {
+    const key = `${action}-${patientId}`
+    setLoadingStates((prev) => ({ ...prev, [key]: true }))
+
+    try {
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      callback?.()
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [key]: false }))
+    }
+  }
 
   const filteredPatients = mockPatients.filter((patient) => {
     const matchesSearch =
@@ -117,14 +131,41 @@ export function PatientList({ filters }: PatientListProps) {
                   </Badge>
 
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" onClick={() => setSelectedPatient(patient)}>
-                      <Eye className="h-4 w-4" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleButtonClick("view", patient.id, () => setSelectedPatient(patient))}
+                      disabled={loadingStates[`view-${patient.id}`]}
+                    >
+                      {loadingStates[`view-${patient.id}`] ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
-                    <Button variant="outline" size="sm">
-                      <Edit className="h-4 w-4" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleButtonClick("edit", patient.id)}
+                      disabled={loadingStates[`edit-${patient.id}`]}
+                    >
+                      {loadingStates[`edit-${patient.id}`] ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
+                      ) : (
+                        <Edit className="h-4 w-4" />
+                      )}
                     </Button>
-                    <Button variant="outline" size="sm">
-                      <Send className="h-4 w-4" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleButtonClick("refer", patient.id)}
+                      disabled={loadingStates[`refer-${patient.id}`]}
+                    >
+                      {loadingStates[`refer-${patient.id}`] ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>

@@ -1,10 +1,13 @@
+"use client"
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Send, Edit, FileText } from "lucide-react"
+import { useState } from "react"
+import { Send, Edit, FileText, Loader2 } from "lucide-react"
 
 interface PatientDetailsModalProps {
   patient: any
@@ -13,6 +16,19 @@ interface PatientDetailsModalProps {
 }
 
 export function PatientDetailsModal({ patient, isOpen, onClose }: PatientDetailsModalProps) {
+  const [loadingStates, setLoadingStates] = useState<{ [key: string]: boolean }>({})
+
+  const handleButtonClick = async (action: string) => {
+    setLoadingStates((prev) => ({ ...prev, [action]: true }))
+
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      // Handle the action here
+    } finally {
+      setLoadingStates((prev) => ({ ...prev, [action]: false }))
+    }
+  }
+
   if (!patient) return null
 
   const medicalHistory = [
@@ -45,12 +61,25 @@ export function PatientDetailsModal({ patient, isOpen, onClose }: PatientDetails
               </div>
             </div>
             <div className="flex space-x-2">
-              <Button variant="outline" size="sm">
-                <Edit className="h-4 w-4 mr-2" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleButtonClick("edit")}
+                disabled={loadingStates.edit}
+              >
+                {loadingStates.edit ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Edit className="h-4 w-4 mr-2" />
+                )}
                 Edit
               </Button>
-              <Button size="sm">
-                <Send className="h-4 w-4 mr-2" />
+              <Button size="sm" onClick={() => handleButtonClick("refer")} disabled={loadingStates.refer}>
+                {loadingStates.refer ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4 mr-2" />
+                )}
                 Refer
               </Button>
             </div>
